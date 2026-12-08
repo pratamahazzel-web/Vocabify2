@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Sesi — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
+</head>
+<body>
+<div id="appRoot"></div>
+
+<script src="assets/js/vocabify-data.js"></script>
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+(function () {
+    var UI = window.VocabifyUI;
+    var data = window.VOCABIFY_DATA || { categories: [], levels: [] };
+
+    var FEATURE_META = {
+        flashcard: {
+            nav: 'flashcard',
+            title: 'Flashcard Interaktif',
+            desc: 'Balik kartu untuk melatih ingatan kata dan dengarkan pelafalannya.',
+            icon: 'assets/figma/mod-flashcard.svg',
+            target: 'flashcard.html'
+        },
+        quiz: {
+            nav: 'quiz',
+            title: 'Quiz Pilihan Ganda',
+            desc: 'Uji pemahaman arti dan konteks kata lewat soal pilihan ganda.',
+            icon: 'assets/figma/mod-quiz.svg',
+            target: 'quiz.html'
+        },
+        'kata-rumpang': {
+            nav: 'kata-rumpang',
+            title: 'Latihan Kata Rumpang',
+            desc: 'Ketik kata bahasa Inggris yang tepat untuk melengkapi kalimat.',
+            icon: 'assets/figma/mod-rumpang.svg',
+            target: 'kata-rumpang.html'
+        }
+    };
+
+    var featureKey = UI.getParam('feature', 'flashcard');
+    if (!FEATURE_META[featureKey]) featureKey = 'flashcard';
+    var feat = FEATURE_META[featureKey];
+
+    var categoriesHTML = (data.categories || []).map(function (cat, idx) {
+        return (
+            '<button type="button" class="select-card' + (idx === 0 ? ' selected-pink' : '') + '" data-cat-id="' + cat.id + '">' +
+                '<div class="select-card-title">' + UI.escapeHtml(cat.name) + '</div>' +
+                '<div class="select-card-sub">' + UI.escapeHtml(cat.description) + '</div>' +
+            '</button>'
+        );
+    }).join('');
+
+    var levelsHTML = (data.levels || []).map(function (lvl, idx) {
+        return (
+            '<button type="button" class="select-card' + (idx === 0 ? ' selected-green' : '') + '" data-lvl-id="' + lvl.id + '">' +
+                '<div class="select-card-title">' + UI.escapeHtml(lvl.level_name) + '</div>' +
+                '<div class="select-card-sub">' + UI.escapeHtml(lvl.description) + '</div>' +
+            '</button>'
+        );
+    }).join('');
+
+    var contentHTML =
+        '<div class="page-eyebrow">LEARNING SPACE / SETUP SESI</div>' +
+        '<h1 class="page-title">Atur Topik &amp; Level Belajar</h1>' +
+        '<p class="page-subtitle">Pilih kategori kosakata dan tingkat kesulitan sebelum memulai sesi.</p>' +
+
+        '<div class="selected-feature-banner">' +
+            '<div class="selected-feature-left">' +
+                '<img src="' + feat.icon + '" alt="">' +
+                '<div>' +
+                    '<h3>' + UI.escapeHtml(feat.title) + '</h3>' +
+                    '<p>' + UI.escapeHtml(feat.desc) + '</p>' +
+                '</div>' +
+            '</div>' +
+            '<a href="beranda.html" class="btn-change-feature">Ganti Fitur</a>' +
+        '</div>' +
+
+        '<div class="setup-step-heading">1. Pilih Kategori Kosakata</div>' +
+        '<div class="category-grid" id="categoryGrid">' + categoriesHTML + '</div>' +
+
+        '<div class="setup-step-heading" style="margin-top:26px;">2. Pilih Level Kesulitan</div>' +
+        '<div class="difficulty-grid" id="difficultyGrid">' + levelsHTML + '</div>' +
+
+        '<div class="session-summary-bar" id="sessionSummary"></div>' +
+
+        '<div class="learning-actions">' +
+            '<a href="beranda.html" class="btn-neo btn-neo--white">Kembali</a>' +
+            '<button type="button" id="btnStartSession" class="btn-neo btn-neo--green btn-neo--wide">Mulai Belajar Sekarang &rarr;</button>' +
+        '</div>';
+
+    UI.renderAppShell({
+        pageTitle: 'Setup ' + feat.title,
+        activeNav: feat.nav,
+        contentHTML: contentHTML
+    });
+
+    var selectedCatId = data.categories[0] ? Number(data.categories[0].id) : 1;
+    var selectedLvlId = data.levels[0] ? Number(data.levels[0].id) : 1;
+
+    function updateSummary() {
+        var filtered = UI.getFilteredData(selectedCatId, selectedLvlId);
+        var count = featureKey === 'quiz'
+            ? filtered.quizzes.length
+            : (featureKey === 'kata-rumpang' ? filtered.clozes.length : filtered.vocabs.length);
+        var unit = featureKey === 'flashcard' ? 'kartu kata' : 'soal latihan';
+
+        var summaryEl = document.getElementById('sessionSummary');
+        summaryEl.innerHTML =
+            '<strong>Ringkasan Sesi:</strong> ' + UI.escapeHtml(feat.title) +
+            ' &bull; Topik <strong>' + UI.escapeHtml(filtered.category ? filtered.category.name : '-') + '</strong>' +
+            ' &bull; Level <strong>' + UI.escapeHtml(filtered.level ? filtered.level.level_name : 'Semua') + '</strong>' +
+            ' (' + count + ' ' + unit + ' siap dimainkan)';
+    }
+
+    document.querySelectorAll('#categoryGrid .select-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+            document.querySelectorAll('#categoryGrid .select-card').forEach(function (c) {
+                c.classList.remove('selected-pink');
+            });
+            card.classList.add('selected-pink');
+            selectedCatId = Number(card.getAttribute('data-cat-id'));
+            updateSummary();
+        });
+    });
+
+    document.querySelectorAll('#difficultyGrid .select-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+            document.querySelectorAll('#difficultyGrid .select-card').forEach(function (c) {
+                c.classList.remove('selected-green');
+            });
+            card.classList.add('selected-green');
+            selectedLvlId = Number(card.getAttribute('data-lvl-id'));
+            updateSummary();
+        });
+    });
+
+    document.getElementById('btnStartSession').addEventListener('click', function () {
+        window.location.href = feat.target + '?category_id=' + selectedCatId + '&level_id=' + selectedLvlId;
+    });
+
+    updateSummary();
+})();
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

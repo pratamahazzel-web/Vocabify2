@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="auth-page">
+
+<div class="landing-blobs" aria-hidden="true">
+    <img src="assets/figma/bg-blobs.svg" alt="" class="blob-layer blob-layer--top">
+</div>
+
+<div class="auth-container">
+    <div class="auth-left">
+        <div id="authBrandSlot"></div>
+        <div class="auth-intro">
+            <h1>Selamat Datang Kembali!</h1>
+            <p>Masuk ke akun Vocabify untuk menyimpan semua riwayat skor Quiz &amp; Kata Rumpang langsung di browser kamu.</p>
+        </div>
+        <div id="authAmicoSlot"></div>
+    </div>
+
+    <div class="auth-card">
+        <h2 class="auth-card-title">Masuk ke Vocabify</h2>
+        <p class="auth-card-subtitle">Gunakan akun demo atau akun yang sudah kamu daftarkan.</p>
+
+        <div id="loginAlert" class="alert-box alert-error" style="display:none;"></div>
+
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label class="form-label" for="loginUsername">Username atau Email</label>
+                <div class="input-box">
+                    <img src="assets/figma/icon-user.svg" alt="">
+                    <input type="text" id="loginUsername" name="username" placeholder="Contoh: nabilah" required autocomplete="username">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="loginPassword">Password</label>
+                <div class="input-box">
+                    <img src="assets/figma/icon-key.svg" alt="">
+                    <input type="password" id="loginPassword" name="password" placeholder="Masukkan password" required autocomplete="current-password">
+                </div>
+            </div>
+
+            <div class="auth-row-meta">
+                <label class="remember-label">
+                    <input type="checkbox" id="loginRemember" name="remember">
+                    <span>Ingat username saya</span>
+                </label>
+                <a href="beranda.html" style="font-size:13.5px; font-weight:700; color:var(--brand-blue);">Lanjut sebagai tamu →</a>
+            </div>
+
+            <button type="submit" class="btn-pill-submit">Masuk Sekarang</button>
+        </form>
+
+        <div class="auth-divider">atau</div>
+
+        <p class="auth-switch">
+            Belum punya akun? <a href="register.html">Daftar Akun Baru</a>
+        </p>
+
+        <div class="auth-footer-note">
+            <strong>Akun Demo:</strong> Username <code>nabilah</code> &bull; Password <code>password123</code>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('authBrandSlot').innerHTML = window.VocabifyUI.renderBrandLogoHTML(true, 'index.html');
+    document.getElementById('authAmicoSlot').innerHTML = window.VocabifyUI.renderAmicoHTML();
+
+    var remembered = window.VocabifyAuth.getRememberedUsername();
+    var usernameInput = document.getElementById('loginUsername');
+    var rememberBox = document.getElementById('loginRemember');
+    if (remembered) {
+        usernameInput.value = remembered;
+        rememberBox.checked = true;
+    }
+
+    var form = document.getElementById('loginForm');
+    var alertBox = document.getElementById('loginAlert');
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alertBox.style.display = 'none';
+
+        var username = usernameInput.value;
+        var password = document.getElementById('loginPassword').value;
+        var remember = rememberBox.checked;
+
+        var res = window.VocabifyAuth.login(username, password, remember);
+        if (!res.ok) {
+            alertBox.textContent = res.error;
+            alertBox.style.display = 'block';
+            return;
+        }
+
+        var nextUrl = window.VocabifyUI.getParam('next', 'beranda.html');
+        window.location.href = nextUrl;
+    });
+});
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

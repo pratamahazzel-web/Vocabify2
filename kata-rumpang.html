@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kata Rumpang — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
+</head>
+<body>
+<div id="appRoot"></div>
+
+<script src="assets/js/vocabify-data.js"></script>
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+(function () {
+    var UI = window.VocabifyUI;
+    var catId = parseInt(UI.getParam('category_id', '1'), 10) || 1;
+    var lvlId = parseInt(UI.getParam('level_id', '1'), 10) || 1;
+
+    var filtered = UI.getFilteredData(catId, lvlId);
+    var category = filtered.category || { id: 1, name: 'Daily Conversation' };
+    var level = filtered.level || { id: 1, level_name: 'Beginner' };
+    var clozeData = filtered.clozes || [];
+
+    var contentHTML =
+        '<div class="page-eyebrow">LEARNING SPACE / KATA RUMPANG</div>' +
+        '<h1 class="page-title">Lengkapi kata yang hilang</h1>' +
+        '<p class="page-subtitle">Baca petunjuk kalimat, lalu ketik kata bahasa Inggris yang tepat.</p>' +
+
+        '<div class="session-meta-row">' +
+            '<span>' + UI.escapeHtml(category.name) + ' &nbsp;/&nbsp; ' + UI.escapeHtml(level.level_name) + '</span>' +
+            '<span id="clozeCounter">Soal ' + (clozeData.length ? 1 : 0) + ' dari ' + clozeData.length + '</span>' +
+        '</div>' +
+        '<div class="progress-track">' +
+            '<div class="progress-fill" id="clozeProgress" style="width:' + (clozeData.length > 0 ? (100 / clozeData.length).toFixed(2) : 0) + '%;"></div>' +
+        '</div>' +
+
+        (clozeData.length === 0
+            ? '<div class="alert-box">Belum ada soal kata rumpang untuk kategori ini. <a href="setup.html?feature=kata-rumpang" style="text-decoration:underline; font-weight:700;">Pilih kategori lain</a></div>'
+            : (
+                '<div class="question-card">' +
+                    '<div class="question-card-kicker" id="clozeKicker">KATA RUMPANG &nbsp;/&nbsp; ' + UI.escapeHtml(String(category.name).toUpperCase()) + '</div>' +
+                    '<div class="question-card-text" id="clozeSentence"></div>' +
+                    '<div class="question-card-sub" id="clozeClue"></div>' +
+                '</div>' +
+                '<div class="form-group" style="margin-top:26px;">' +
+                    '<label for="clozeInput" class="form-label">Jawabanmu</label>' +
+                    '<div class="input-box">' +
+                        '<img src="assets/figma/nav-rumpang.svg" alt="">' +
+                        '<input type="text" id="clozeInput" placeholder="Ketik kata bahasa Inggris yang tepat..." autocomplete="off">' +
+                    '</div>' +
+                '</div>' +
+                '<div id="clozeFeedbackBox" style="display:none;"></div>' +
+                '<div class="learning-actions">' +
+                    '<button type="button" class="btn-neo btn-neo--white" id="btnPrevCloze" style="min-width:280px;">Soal sebelumnya</button>' +
+                    '<button type="button" class="btn-neo btn-neo--green btn-neo--wide" id="btnClozeAction">Periksa jawaban</button>' +
+                '</div>'
+            )
+        );
+
+    UI.renderAppShell({
+        pageTitle: 'Kata Rumpang',
+        activeNav: 'kata-rumpang',
+        contentHTML: contentHTML
+    });
+
+    if (clozeData.length === 0) return;
+
+    var cIdx = 0;
+    var startTime = Date.now();
+    var cStates = clozeData.map(function () {
+        return { userAnswer: '', checked: false, isCorrect: false };
+    });
+
+    var sentenceEl = document.getElementById('clozeSentence');
+    var clueEl = document.getElementById('clozeClue');
+    var counterEl = document.getElementById('clozeCounter');
+    var progressEl = document.getElementById('clozeProgress');
+    var inputEl = document.getElementById('clozeInput');
+    var feedbackBox = document.getElementById('clozeFeedbackBox');
+    var btnPrev = document.getElementById('btnPrevCloze');
+    var btnAction = document.getElementById('btnClozeAction');
+
+    function renderCloze() {
+        var q = clozeData[cIdx];
+        var st = cStates[cIdx];
+
+        counterEl.textContent = 'Soal ' + (cIdx + 1) + ' dari ' + clozeData.length;
+        progressEl.style.width = Math.round(((cIdx + 1) / clozeData.length) * 100) + '%';
+        sentenceEl.textContent = q.sentence_with_blank;
+        clueEl.textContent = 'Petunjuk: ' + q.clue;
+
+        inputEl.value = st.userAnswer;
+        inputEl.disabled = st.checked;
+        btnPrev.disabled = cIdx === 0;
+
+        if (!st.checked) {
+            feedbackBox.style.display = 'none';
+            btnAction.textContent = 'Periksa jawaban';
+            setTimeout(function () { inputEl.focus(); }, 20);
+        } else {
+            feedbackBox.style.display = 'flex';
+            feedbackBox.className = 'feedback-banner ' + (st.isCorrect ? 'feedback-banner--correct vfx-celebrate' : 'feedback-banner--wrong vfx-shake');
+            feedbackBox.innerHTML =
+                '<img src="assets/figma/' + (st.isCorrect ? 'icon-square-check.svg' : 'nav-logout.svg') + '" alt="">' +
+                '<div>' +
+                    '<h4>' + (st.isCorrect ? 'Tepat sekali!' : 'Kurang tepat. Jawaban yang benar: "' + UI.escapeHtml(q.correct_answer) + '"') + '</h4>' +
+                    '<p>' + UI.escapeHtml(q.explanation || '') + '</p>' +
+                '</div>';
+            btnAction.textContent = cIdx === clozeData.length - 1 ? 'Lihat hasil belajar →' : 'Lanjut soal berikutnya →';
+        }
+    }
+
+    function finishCloze() {
+        var correctCount = 0;
+        var wrongItems = [];
+        clozeData.forEach(function (q, i) {
+            var st = cStates[i];
+            if (st.isCorrect) {
+                correctCount++;
+            } else {
+                wrongItems.push({
+                    word: q.correct_answer,
+                    user_answer: st.userAnswer || '-',
+                    correct_answer: q.correct_answer,
+                    note: q.explanation || q.clue || ''
+                });
+            }
+        });
+
+        var total = clozeData.length;
+        var score = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        var durationSeconds = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+
+        window.VocabifyProgress.saveResult({
+            type: 'cloze',
+            type_label: 'Kata Rumpang',
+            category_id: category.id,
+            category_name: category.name,
+            level_id: level.id,
+            level_name: level.level_name,
+            total_questions: total,
+            correct_answers: correctCount,
+            wrong_answers: total - correctCount,
+            score: score,
+            duration_seconds: durationSeconds,
+            wrong_items: wrongItems
+        });
+
+        window.location.href = 'hasil.html';
+    }
+
+    btnPrev.addEventListener('click', function () {
+        if (cIdx > 0) {
+            cIdx--;
+            renderCloze();
+        }
+    });
+
+    btnAction.addEventListener('click', function () {
+        var st = cStates[cIdx];
+        var q = clozeData[cIdx];
+
+        if (!st.checked) {
+            var val = inputEl.value.trim();
+            if (!val) {
+                inputEl.focus();
+                return;
+            }
+            st.userAnswer = val;
+            st.checked = true;
+            st.isCorrect = val.toLowerCase() === String(q.correct_answer).trim().toLowerCase();
+            if (st.isCorrect) {
+                if (window.vocabifySFX) window.vocabifySFX.playCorrect();
+                if (window.vocabifyConfetti) window.vocabifyConfetti(22);
+            } else {
+                if (window.vocabifySFX) window.vocabifySFX.playWrong();
+            }
+            renderCloze();
+        } else if (cIdx < clozeData.length - 1) {
+            cIdx++;
+            renderCloze();
+        } else {
+            finishCloze();
+        }
+    });
+
+    inputEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            btnAction.click();
+        }
+    });
+
+    renderCloze();
+})();
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

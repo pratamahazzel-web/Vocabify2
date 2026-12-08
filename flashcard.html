@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
+</head>
+<body>
+<div id="appRoot"></div>
+
+<script src="assets/js/vocabify-data.js"></script>
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+(function () {
+    var UI = window.VocabifyUI;
+    var catId = parseInt(UI.getParam('category_id', '1'), 10) || 1;
+    var lvlId = parseInt(UI.getParam('level_id', '1'), 10) || 1;
+
+    var filtered = UI.getFilteredData(catId, lvlId);
+    var category = filtered.category || { id: 1, name: 'Daily Conversation' };
+    var level = filtered.level || { id: 1, level_name: 'Beginner' };
+    var cards = (filtered.vocabs || []).slice(0, 10);
+
+    var contentHTML =
+        '<div class="page-eyebrow">LEARNING SPACE / FLASHCARD</div>' +
+        '<h1 class="page-title" id="fcPageTitle">Sedikit demi sedikit, jadi ingat!</h1>' +
+        '<p class="page-subtitle" id="fcPageSub">Baca katanya, tebak artinya, lalu balik kartunya.</p>' +
+
+        '<div class="session-meta-row">' +
+            '<span>' + UI.escapeHtml(category.name) + ' &nbsp;/&nbsp; ' + UI.escapeHtml(level.level_name) + '</span>' +
+            '<span id="fcCounter">Kartu ' + (cards.length ? 1 : 0) + ' dari ' + cards.length + '</span>' +
+        '</div>' +
+        '<div class="progress-track">' +
+            '<div class="progress-fill" id="fcProgress" style="width:' + (cards.length > 0 ? (100 / cards.length).toFixed(2) : 0) + '%;"></div>' +
+        '</div>' +
+
+        (cards.length === 0
+            ? '<div class="alert-box">Belum ada flashcard untuk kategori ini. <a href="setup.html?feature=flashcard" style="text-decoration:underline; font-weight:700;">Pilih kategori lain</a></div>'
+            : (
+                '<div class="flashcard-stage">' +
+                    '<div class="flashcard-card flashcard-card--front" id="flashcardBox" style="cursor:pointer;">' +
+                        '<div class="flashcard-kicker" id="fcKicker">TEBAK ARTINYA</div>' +
+                        '<img src="assets/figma/icon-book-open.svg" alt="" class="flashcard-icon" id="fcIcon">' +
+                        '<div class="flashcard-word" id="fcMainWord"></div>' +
+                        '<div class="flashcard-sub" id="fcSub"></div>' +
+                        '<div class="flashcard-prompt" id="fcPrompt"></div>' +
+                        '<div class="flashcard-note" id="fcNote"></div>' +
+                    '</div>' +
+                    '<div class="flashcard-hint-below" id="fcHintBelow">Latih ingatanmu, tidak perlu terburu-buru.</div>' +
+                '</div>' +
+                '<div class="learning-actions" style="margin-top:34px;">' +
+                    '<button type="button" class="btn-neo btn-neo--white" id="btnPrevCard" style="min-width:240px;">Sebelumnya</button>' +
+                    '<button type="button" class="btn-neo btn-neo--white" id="btnSpeakCard" style="min-width:120px;">🔊 Suara</button>' +
+                    '<button type="button" class="btn-neo btn-neo--green" id="btnFlipCard" style="min-width:300px;">Balik kartu</button>' +
+                    '<button type="button" class="btn-neo btn-neo--white" id="btnNextCard" style="min-width:240px;">Berikutnya</button>' +
+                '</div>'
+            )
+        );
+
+    UI.renderAppShell({
+        pageTitle: 'Flashcard',
+        activeNav: 'flashcard',
+        contentHTML: contentHTML
+    });
+
+    if (cards.length === 0) return;
+
+    var cardIdx = 0;
+    var isFlipped = false;
+
+    var box = document.getElementById('flashcardBox');
+    var pageTitle = document.getElementById('fcPageTitle');
+    var pageSub = document.getElementById('fcPageSub');
+    var counterEl = document.getElementById('fcCounter');
+    var progressEl = document.getElementById('fcProgress');
+    var kickerEl = document.getElementById('fcKicker');
+    var iconEl = document.getElementById('fcIcon');
+    var mainWordEl = document.getElementById('fcMainWord');
+    var subEl = document.getElementById('fcSub');
+    var promptEl = document.getElementById('fcPrompt');
+    var noteEl = document.getElementById('fcNote');
+    var hintEl = document.getElementById('fcHintBelow');
+    var btnPrev = document.getElementById('btnPrevCard');
+    var btnFlip = document.getElementById('btnFlipCard');
+    var btnNext = document.getElementById('btnNextCard');
+    var btnSpeak = document.getElementById('btnSpeakCard');
+
+    function renderCard() {
+        var c = cards[cardIdx];
+        counterEl.textContent = 'Kartu ' + (cardIdx + 1) + ' dari ' + cards.length;
+        progressEl.style.width = Math.round(((cardIdx + 1) / cards.length) * 100) + '%';
+
+        if (!isFlipped) {
+            box.classList.remove('flashcard-card--back');
+            box.classList.add('flashcard-card--front');
+            pageTitle.textContent = 'Sedikit demi sedikit, jadi ingat!';
+            pageSub.textContent = 'Baca katanya, tebak artinya, lalu balik kartunya.';
+            kickerEl.textContent = 'TEBAK ARTINYA';
+            iconEl.src = 'assets/figma/icon-book-open.svg';
+            mainWordEl.textContent = c.word;
+            subEl.textContent = (c.phonetic || '') + '  •  ' + (c.part_of_speech || '');
+            promptEl.textContent = 'Apa arti kata ini dalam bahasa Indonesia?';
+            noteEl.textContent = 'Pikirkan jawabanmu sebelum membalik kartu.';
+            hintEl.textContent = 'Latih ingatanmu, tidak perlu terburu-buru.';
+            btnFlip.textContent = 'Balik kartu';
+        } else {
+            box.classList.remove('flashcard-card--front');
+            box.classList.add('flashcard-card--back');
+            pageTitle.textContent = 'Bagus! Ingat arti dan contohnya.';
+            pageSub.textContent = 'Cocokkan tebakanmu, lalu lanjut ke kartu berikutnya.';
+            kickerEl.textContent = 'ARTI & CONTOH';
+            iconEl.src = 'assets/figma/icon-book-open-check.svg';
+            mainWordEl.textContent = c.translation;
+            subEl.textContent = c.word + ' (' + (c.phonetic || '') + ')';
+            promptEl.textContent = c.example_sentence ? ('“' + c.example_sentence + '”') : '';
+            noteEl.textContent = c.example_translation || '';
+            hintEl.textContent = 'Klik kartu lagi untuk melihat sisi depan.';
+            btnFlip.textContent = 'Lihat sisi depan';
+        }
+
+        btnPrev.disabled = cardIdx === 0;
+        btnNext.textContent = cardIdx === cards.length - 1 ? 'Ulang dari awal' : 'Berikutnya';
+    }
+
+    function flipCard() {
+        isFlipped = !isFlipped;
+        box.classList.remove('vfx-card-flip');
+        void box.offsetWidth;
+        box.classList.add('vfx-card-flip');
+        if (window.vocabifySFX) window.vocabifySFX.playFlip();
+        renderCard();
+    }
+
+    btnFlip.addEventListener('click', flipCard);
+    box.addEventListener('click', flipCard);
+
+    btnPrev.addEventListener('click', function () {
+        if (cardIdx > 0) {
+            cardIdx--;
+            isFlipped = false;
+            renderCard();
+        }
+    });
+
+    btnNext.addEventListener('click', function () {
+        cardIdx = cardIdx < cards.length - 1 ? cardIdx + 1 : 0;
+        isFlipped = false;
+        renderCard();
+    });
+
+    btnSpeak.addEventListener('click', function () {
+        if (!window.speechSynthesis) return;
+        var c = cards[cardIdx];
+        window.speechSynthesis.cancel();
+        var utter = new SpeechSynthesisUtterance(c.word);
+        utter.lang = 'en-US';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+    });
+
+    renderCard();
+})();
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

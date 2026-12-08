@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
+</head>
+<body>
+<div id="appRoot"></div>
+
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+(function () {
+    var user = window.VocabifyAuth.currentUser();
+    var greetingName = user ? window.VocabifyUI.escapeHtml(user.full_name || user.username) : 'Pembelajar';
+
+    var contentHTML =
+        '<div class="page-eyebrow">LEARNING SPACE / BERANDA</div>' +
+        '<h1 class="page-title">Pilih Fitur Belajar Vocabify</h1>' +
+        '<p class="page-subtitle">Semua materi kosakata, flashcard, quiz, dan kata rumpang siap diakses langsung.</p>' +
+
+        '<div class="neo-banner-pink">' +
+            '<h2>Halo, ' + greetingName + '! Mau belajar apa hari ini?</h2>' +
+            '<p>' + (user
+                ? 'Akunmu aktif — setiap skor Quiz &amp; Kata Rumpang akan otomatis tercatat di menu Hasil belajar.'
+                : 'Kamu sedang memakai Mode Tamu. Masuk atau daftar kapan saja untuk menyimpan riwayat skormu.') + '</p>' +
+        '</div>' +
+
+        '<div class="beranda-grid">' +
+            '<a href="vocabulary.html" class="module-card beranda-card module-card--lilac">' +
+                '<div class="module-card-top">' +
+                    '<div class="module-icon-box module-icon-box--lilac"><img src="assets/figma/mod-kamus.svg" alt=""></div>' +
+                    '<span class="module-num-badge">01</span>' +
+                '</div>' +
+                '<div class="module-card-mid">' +
+                    '<h3>Kamus Tematik</h3>' +
+                    '<p>Jelajahi 44+ kosakata per tema, dengarkan audio US/UK, nuansa makna, dan simpan kata sulit.</p>' +
+                '</div>' +
+                '<div class="module-card-foot">' +
+                    '<span>Buka Kamus</span>' +
+                    '<span class="module-arrow-btn"><img src="assets/figma/arrow-btn.svg" alt=""></span>' +
+                '</div>' +
+            '</a>' +
+
+            '<a href="setup.html?feature=flashcard" class="module-card beranda-card module-card--yellow">' +
+                '<div class="module-card-top">' +
+                    '<div class="module-icon-box module-icon-box--white"><img src="assets/figma/mod-flashcard.svg" alt=""></div>' +
+                    '<span class="module-num-badge">02</span>' +
+                '</div>' +
+                '<div class="module-card-mid">' +
+                    '<h3>Flashcard 3D</h3>' +
+                    '<p>Bolak-balik kartu kosakata untuk melatih daya ingat cepat sesuai kategori dan level.</p>' +
+                '</div>' +
+                '<div class="module-card-foot">' +
+                    '<span>Pilih Topik</span>' +
+                    '<span class="module-arrow-btn"><img src="assets/figma/arrow-btn-pink.svg" alt=""></span>' +
+                '</div>' +
+            '</a>' +
+
+            '<a href="setup.html?feature=kata-rumpang" class="module-card beranda-card module-card--mint">' +
+                '<div class="module-card-top">' +
+                    '<div class="module-icon-box module-icon-box--mint"><img src="assets/figma/mod-rumpang.svg" alt=""></div>' +
+                    '<span class="module-num-badge">03</span>' +
+                '</div>' +
+                '<div class="module-card-mid">' +
+                    '<h3>Kata Rumpang</h3>' +
+                    '<p>Isi kata bahasa Inggris yang hilang di dalam kalimat berdasarkan clue arti Indonesia.</p>' +
+                '</div>' +
+                '<div class="module-card-foot">' +
+                    '<span>Mulai Latihan</span>' +
+                    '<span class="module-arrow-btn"><img src="assets/figma/arrow-btn-mint.svg" alt=""></span>' +
+                '</div>' +
+            '</a>' +
+
+            '<a href="setup.html?feature=quiz" class="module-card beranda-card module-card--blue">' +
+                '<div class="module-card-top">' +
+                    '<div class="module-icon-box module-icon-box--blue"><img src="assets/figma/mod-quiz.svg" alt=""></div>' +
+                    '<span class="module-num-badge">04</span>' +
+                '</div>' +
+                '<div class="module-card-mid">' +
+                    '<h3>Quiz Kilat</h3>' +
+                    '<p>Kerjakan soal pilihan ganda interaktif dengan pembahasan instan dan skor akhir otomatis.</p>' +
+                '</div>' +
+                '<div class="module-card-foot">' +
+                    '<span>Mulai Quiz</span>' +
+                    '<span class="module-arrow-btn"><img src="assets/figma/arrow-btn-blue.svg" alt=""></span>' +
+                '</div>' +
+            '</a>' +
+        '</div>' +
+
+        '<div class="guide-bar">' +
+            '<div>' +
+                '<strong>Tips Cepat:</strong> Mulai dari Kamus Tematik untuk memahami nuansa kata, lalu uji ingatanmu lewat Flashcard dan Quiz!' +
+            '</div>' +
+            '<a href="bantuan.html" class="btn-neo btn-neo--white">Lihat Panduan</a>' +
+        '</div>';
+
+    window.VocabifyUI.renderAppShell({
+        pageTitle: 'Beranda',
+        activeNav: 'beranda',
+        contentHTML: contentHTML
+    });
+})();
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

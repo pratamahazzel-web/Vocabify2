@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabify — English Vocabulary Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
+</head>
+<body class="landing-body">
+
+<div class="landing-blobs" aria-hidden="true">
+    <img src="assets/figma/bg-blobs.svg" alt="" class="blob-layer blob-layer--top">
+    <img src="assets/figma/bg-blobs.svg" alt="" class="blob-layer blob-layer--mid">
+</div>
+
+<header class="landing-nav-wrap">
+    <nav class="landing-nav">
+        <a href="index.html" class="brand-logo">
+            <img src="assets/figma/logo-vocabify.png" alt="Vocabify Logo">
+            <div>
+                <div class="brand-title">Vocab<span>ify</span></div>
+                <div class="brand-sub">VOCABULARY LAB</div>
+            </div>
+        </a>
+
+        <div class="funky-nav-pills">
+            <a href="index.html" class="funky-pill active">Home</a>
+            <a href="vocabulary.html" class="funky-pill">Kamus Tematik</a>
+            <a href="setup.html?feature=flashcard" class="funky-pill">Flashcard</a>
+            <a href="setup.html?feature=quiz" class="funky-pill">Quiz</a>
+            <a href="setup.html?feature=kata-rumpang" class="funky-pill">Kata Rumpang</a>
+        </div>
+
+        <div class="nav-auth-group" id="navAuthGroup">
+            <a href="register.html" class="btn-pill-auth btn-pill-signin">Daftar</a>
+            <a href="login.html" class="btn-pill-auth btn-pill-login">Masuk</a>
+        </div>
+    </nav>
+</header>
+
+<section class="landing-hero">
+    <div class="hero-inner">
+        <div>
+            <h1 class="hero-brand-display">Vocab<span>ify</span></h1>
+            <div class="hero-tagline-row">
+                <p class="hero-tagline">English Vocabulary Lab</p>
+                <img src="assets/figma/star-clipart.png" alt="" class="hero-star vfx-float">
+            </div>
+        </div>
+
+        <p class="hero-desc">
+            Kuasai kosakata bahasa Inggris harian, akademik, hingga bisnis dengan metode belajar visual, flashcard interaktif, quiz kilat, dan latihan kata rumpang!
+        </p>
+
+        <div class="hero-badges">
+            <span class="pastel-badge pastel-badge--pink">🌸 4 Kategori Tematik</span>
+            <span class="pastel-badge pastel-badge--yellow">⚡ Audio Pelafalan US &amp; UK</span>
+            <span class="pastel-badge pastel-badge--blue">🎯 3 Level Kesulitan</span>
+        </div>
+
+        <a href="beranda.html" class="hero-cta-btn">
+            <span>Mulai Belajar Sekarang</span>
+            <img src="assets/figma/cta-arrow.svg" alt="" style="width:40px; height:40px; margin-left:14px;">
+        </a>
+    </div>
+</section>
+
+<section class="landing-modules-section">
+    <div class="section-container">
+        <div class="modules-header">
+            <div>
+                <div class="pill-eyebrow pill-eyebrow--pink">✨ 4 MODUL BELAJAR LENGKAP</div>
+                <h2 class="section-heading">Pilih Gaya Belajarmu Sendiri</h2>
+                <p class="section-sub">Setiap fitur dirancang agar kosakata baru langsung menempel di ingatan jangka panjang.</p>
+            </div>
+            <div class="sticker-pill">🚀 Gratis tanpa batas waktu</div>
+        </div>
+
+        <div class="bento-4-grid">
+            <a href="vocabulary.html" class="module-card module-card--lilac">
+                <div class="module-card-top">
+                    <div class="module-icon-box module-icon-box--lilac">
+                        <img src="assets/figma/mod-kamus.svg" alt="">
+                    </div>
+                    <span class="module-num-badge">01</span>
+                </div>
+                <div class="module-card-mid">
+                    <h3>Kamus Tematik</h3>
+                    <p>Eksplorasi kosakata berdasarkan topik nyata lengkap dengan fonetik, nuansa makna, sinonim, dan contoh kalimat.</p>
+                </div>
+                <div class="module-card-foot">
+                    <span>Buka Kamus</span>
+                    <span class="module-arrow-btn"><img src="assets/figma/arrow-btn.svg" alt=""></span>
+                </div>
+            </a>
+
+            <a href="setup.html?feature=flashcard" class="module-card module-card--yellow">
+                <span class="module-ribbon">POPULER</span>
+                <div class="module-card-top">
+                    <div class="module-icon-box module-icon-box--white">
+                        <img src="assets/figma/mod-flashcard.svg" alt="">
+                    </div>
+                    <span class="module-num-badge">02</span>
+                </div>
+                <div class="module-card-mid">
+                    <h3>Flashcard 3D</h3>
+                    <p>Latih ingatan aktif dengan membalik kartu kata interaktif dan mendengarkan pelafalan langsung.</p>
+                </div>
+                <div class="module-card-foot">
+                    <span>Mulai Flashcard</span>
+                    <span class="module-arrow-btn"><img src="assets/figma/arrow-btn-pink.svg" alt=""></span>
+                </div>
+            </a>
+
+            <a href="setup.html?feature=quiz" class="module-card module-card--blue">
+                <div class="module-card-top">
+                    <div class="module-icon-box module-icon-box--blue">
+                        <img src="assets/figma/mod-quiz.svg" alt="">
+                    </div>
+                    <span class="module-num-badge">03</span>
+                </div>
+                <div class="module-card-mid">
+                    <h3>Quiz Pilihan Ganda</h3>
+                    <p>Uji ketepatan pemahaman konteks kata lewat soal pilihan ganda dengan pembahasan instan.</p>
+                </div>
+                <div class="module-card-foot">
+                    <span>Ikuti Quiz</span>
+                    <span class="module-arrow-btn"><img src="assets/figma/arrow-btn-blue.svg" alt=""></span>
+                </div>
+            </a>
+
+            <a href="setup.html?feature=kata-rumpang" class="module-card module-card--mint">
+                <div class="module-card-top">
+                    <div class="module-icon-box module-icon-box--mint">
+                        <img src="assets/figma/mod-rumpang.svg" alt="">
+                    </div>
+                    <span class="module-num-badge">04</span>
+                </div>
+                <div class="module-card-mid">
+                    <h3>Kata Rumpang</h3>
+                    <p>Lengkapi bagian kosong pada kalimat bahasa Inggris untuk membiasakan diri menulis kata secara akurat.</p>
+                </div>
+                <div class="module-card-foot">
+                    <span>Latihan Ketik</span>
+                    <span class="module-arrow-btn"><img src="assets/figma/arrow-btn-mint.svg" alt=""></span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="landing-steps-section">
+    <div class="section-container">
+        <div class="steps-header">
+            <div class="pill-eyebrow pill-eyebrow--yellow">⚡ ALUR BELAJAR 3 LANGKAH</div>
+            <h2 class="section-heading">Praktis, Cepat &amp; Terstruktur</h2>
+            <p class="section-sub">Dari melihat kata baru sampai mahir menggunakannya dalam percakapan nyata.</p>
+        </div>
+
+        <div class="steps-3-grid">
+            <div class="step-card">
+                <div>
+                    <div class="step-num-box step-num-box--pink" style="margin-bottom:18px;">01</div>
+                    <h3>Pilih Topik &amp; Level</h3>
+                    <p>Sesuaikan materi dengan kebutuhanmu: Daily Conversation, Academic, Technology, atau Travel &amp; Culture.</p>
+                </div>
+                <div><span class="step-chip step-chip--cream">4 Kategori × 3 Level 📚</span></div>
+            </div>
+
+            <div class="step-card step-card--center">
+                <div>
+                    <div class="step-num-box step-num-box--yellow" style="margin-bottom:18px;">02</div>
+                    <h3>Pelajari &amp; Ulangi</h3>
+                    <p>Gunakan Kamus Tematik dan Mode Hafalan, lalu uji ingatanmu dengan Flashcard bolak-balik dan latihan soal.</p>
+                </div>
+                <div><span class="step-chip step-chip--lilac">Active Recall ⚡</span></div>
+            </div>
+
+            <div class="step-card">
+                <div>
+                    <div class="step-num-box step-num-box--mint" style="margin-bottom:18px;">03</div>
+                    <h3>Kumpulkan Skor &amp; Progres</h3>
+                    <p>Cukup selesaikan 5-10 kata per hari. Cek review jawaban salah dan simpan riwayat skor di akun lokalmu!</p>
+                </div>
+                <div><span class="step-chip step-chip--mint">Reward &amp; Progress 🏆</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="playground-section">
+    <div class="playground-card">
+        <div class="pill-eyebrow pill-eyebrow--pink">
+            <img src="assets/figma/playground-heart.svg" alt="" style="width:15px; height:9px;">
+            <span>INTERACTIVE GUEST PLAYGROUND • COBA 1 SOAL SEKARANG</span>
+        </div>
+
+        <div class="playground-grid">
+            <div>
+                <div class="playground-kicker">TEKA-TEKI SINGKAT:</div>
+                <h3 class="playground-question">
+                    Apa arti dari kata <span class="playground-highlight">“Resilient”</span> ?
+                </h3>
+                <p style="font-size:15.5px; color:var(--muted-2);">
+                    Pilih salah satu kartu jawaban di bawah untuk melihat respons instan dan reward XP:
+                </p>
+
+                <div class="playground-options" id="pgOptions">
+                    <button type="button" class="pg-option-btn" data-correct="0">
+                        <span>A. Cepat putus asa saat menghadapi kendala</span>
+                        <img src="assets/figma/option-circle.svg" alt="">
+                    </button>
+                    <button type="button" class="pg-option-btn" data-correct="1">
+                        <span>B. Tangguh &amp; mampu bangkit kembali setelah situasi sulit</span>
+                        <img src="assets/figma/option-circle-b.svg" alt="">
+                    </button>
+                    <button type="button" class="pg-option-btn" data-correct="0">
+                        <span>C. Sangat tertutup dan enggan berkomunikasi</span>
+                        <img src="assets/figma/option-circle.svg" alt="">
+                    </button>
+                </div>
+                <p id="pgFeedback" style="margin-top:12px; font-size:14px; font-weight:700; min-height:20px;"></p>
+            </div>
+
+            <div class="playground-meter">
+                <div class="meter-top">
+                    <span>HASIL DEMO LANGSUNG</span>
+                    <img src="assets/figma/xp-sparkle.svg" alt="" style="width:22px; height:22px;">
+                </div>
+                <div>
+                    <div style="font-size:13.5px; font-weight:700; color:var(--muted-2); margin-bottom:4px;">XP Diperoleh Pengunjung:</div>
+                    <div style="display:flex; align-items:baseline; gap:10px;">
+                        <span class="meter-xp" id="pgXpValue">+0 XP</span>
+                        <span class="meter-rank" id="pgRankLabel">Level 1 Rookie</span>
+                    </div>
+                </div>
+                <p class="meter-copy">
+                    Setelah masuk atau mendaftar, semua hasil kuis dan nilai yang kamu kerjakan akan disimpan otomatis ke riwayat belajarmu!
+                </p>
+                <a href="register.html" class="meter-cta">Simpan XP &amp; Daftar Akun 🚀</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-banner-section">
+    <div class="cta-banner">
+        <div class="cta-decor-1"></div>
+        <div class="cta-decor-2"></div>
+        <div class="cta-banner-left">
+            <div class="pill-eyebrow" style="background:#fff; box-shadow:2.7px 2.7px 0 #1e1b18;">🍋 100% GRATIS UNTUK MEMULAI</div>
+            <h2>Siap Naik Level Bahasa<br>Inggrismu Hari Ini?</h2>
+            <p>Kuasai kosakata baru tanpa pusing, dengarkan pelafalan US/UK, dan simpan progres kuismu setiap hari!</p>
+        </div>
+        <div class="cta-banner-actions">
+            <a href="register.html" class="cta-btn-primary">
+                <span>Buat Akun Gratis</span>
+                <img src="assets/figma/cta-login-icon.svg" alt="" style="width:20px; height:20px;">
+            </a>
+            <a href="beranda.html" class="cta-btn-secondary">
+                <span>Coba Learning Space Dulu</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<footer class="landing-footer">
+    <div class="footer-inner">
+        <div>
+            <div class="footer-brand">Vocab<span class="pop">ify</span> <span class="footer-tag">Static Web Edition</span></div>
+            <p style="font-size:13.5px; color:var(--muted);">Dibangun dengan HTML, CSS &amp; JavaScript murni — siap untuk GitHub Pages.</p>
+        </div>
+        <div class="footer-links">
+            <a href="beranda.html">Beranda</a>
+            <a href="vocabulary.html">Kamus Tematik</a>
+            <a href="setup.html?feature=flashcard">Flashcard</a>
+            <a href="setup.html?feature=quiz">Quiz</a>
+            <a href="bantuan.html">Bantuan</a>
+        </div>
+    </div>
+</footer>
+
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var user = window.VocabifyAuth ? window.VocabifyAuth.currentUser() : null;
+    var navAuth = document.getElementById('navAuthGroup');
+    if (user && navAuth) {
+        navAuth.innerHTML =
+            '<a href="beranda.html" class="btn-pill-auth btn-pill-login">Buka Beranda (' +
+            window.VocabifyUI.escapeHtml(user.username) + ')</a>';
+    }
+
+    var buttons = document.querySelectorAll('#pgOptions .pg-option-btn');
+    var feedback = document.getElementById('pgFeedback');
+    var xpValue = document.getElementById('pgXpValue');
+    var rankLabel = document.getElementById('pgRankLabel');
+
+    buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            buttons.forEach(function (item) {
+                item.classList.remove('is-correct', 'is-wrong');
+            });
+
+            if (btn.getAttribute('data-correct') === '1') {
+                btn.classList.add('is-correct', 'vfx-celebrate');
+                feedback.textContent = 'Tepat! "Resilient" berarti tangguh dan cepat pulih dari kesulitan.';
+                feedback.style.color = '#1b5e20';
+                xpValue.textContent = '+25 XP';
+                rankLabel.textContent = 'Level 2 Learner!';
+                if (window.vocabifySFX) window.vocabifySFX.playCorrect();
+                if (window.vocabifyConfetti) window.vocabifyConfetti(28);
+            } else {
+                btn.classList.add('is-wrong', 'vfx-shake');
+                feedback.textContent = 'Belum tepat — coba pilih opsi B untuk jawaban yang benar.';
+                feedback.style.color = '#b00020';
+                xpValue.textContent = '+5 XP';
+                rankLabel.textContent = 'Coba Lagi!';
+                if (window.vocabifySFX) window.vocabifySFX.playWrong();
+            }
+        });
+    });
+});
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

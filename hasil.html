@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Belajar — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
+</head>
+<body>
+<div id="appRoot"></div>
+
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+(function () {
+    var UI = window.VocabifyUI;
+    var user = window.VocabifyAuth.currentUser();
+    var last = window.VocabifyProgress.getLastResult();
+    var historyRows = user ? window.VocabifyProgress.getUserHistory(user.id) : [];
+
+    var wrongRowsHTML = '';
+    if (last && Array.isArray(last.wrong_items) && last.wrong_items.length > 0) {
+        wrongRowsHTML =
+            '<div class="review-table-card" style="margin-bottom:26px;">' +
+                '<h3 style="font-size:20px; font-weight:700; margin-bottom:14px;">Kata yang Perlu Diulang (' + last.wrong_items.length + ')</h3>' +
+                '<div style="overflow-x:auto;">' +
+                    '<table class="review-table">' +
+                        '<thead><tr><th>Kata / Topik</th><th>Jawabanmu</th><th>Jawaban Benar</th><th>Catatan</th></tr></thead>' +
+                        '<tbody>' +
+                            last.wrong_items.map(function (item) {
+                                return (
+                                    '<tr>' +
+                                        '<td><strong>' + UI.escapeHtml(item.word || '-') + '</strong></td>' +
+                                        '<td style="color:var(--danger);">' + UI.escapeHtml(item.user_answer || '-') + '</td>' +
+                                        '<td style="color:#1b5e20; font-weight:700;">' + UI.escapeHtml(item.correct_answer || '-') + '</td>' +
+                                        '<td>' + UI.escapeHtml(item.note || '-') + '</td>' +
+                                    '</tr>'
+                                );
+                            }).join('') +
+                        '</tbody>' +
+                    '</table>' +
+                '</div>' +
+            '</div>';
+    }
+
+    var retryHref = 'setup.html?feature=quiz';
+    if (last) {
+        retryHref = (last.type === 'cloze' ? 'kata-rumpang.html' : 'quiz.html') +
+            '?category_id=' + encodeURIComponent(last.category_id) +
+            '&level_id=' + encodeURIComponent(last.level_id);
+    }
+
+    var heroAndStatsHTML = '';
+    if (last) {
+        var passed = Number(last.score) >= 70;
+        heroAndStatsHTML =
+            '<div class="result-hero-card">' +
+                '<img src="assets/figma/icon-trophy.svg" alt="">' +
+                '<h2>' + (passed ? 'Keren! Latihan Selesai dengan Baik' : 'Terus Berlatih, Kamu Pasti Bisa!') + '</h2>' +
+                '<div class="result-hero-meta">' +
+                    UI.escapeHtml(last.type_label) + ' &nbsp;&bull;&nbsp; ' +
+                    UI.escapeHtml(last.category_name) + ' &nbsp;/&nbsp; ' +
+                    UI.escapeHtml(last.level_name) +
+                '</div>' +
+                '<div class="result-hero-scoreline">Skor Akhir: <strong>' + last.score + '%</strong></div>' +
+                '<div class="result-hero-duration">Durasi pengerjaan: ' + UI.formatDuration(last.duration_seconds) + '</div>' +
+            '</div>' +
+
+            '<div class="stats-3-grid">' +
+                '<div class="stat-card stat-card--green">' +
+                    '<div class="stat-card-value">' + last.correct_answers + '</div>' +
+                    '<div class="stat-card-label">Jawaban Benar</div>' +
+                '</div>' +
+                '<div class="stat-card stat-card--pink">' +
+                    '<div class="stat-card-value">' + last.wrong_answers + '</div>' +
+                    '<div class="stat-card-label">Perlu Diulang</div>' +
+                '</div>' +
+                '<div class="stat-card stat-card--yellow">' +
+                    '<div class="stat-card-value">' + last.total_questions + '</div>' +
+                    '<div class="stat-card-label">Total Soal</div>' +
+                '</div>' +
+            '</div>' +
+            wrongRowsHTML +
+            '<div class="learning-actions" style="margin-bottom:32px;">' +
+                '<a href="' + retryHref + '" class="btn-neo btn-neo--white">Ulangi Latihan Ini</a>' +
+                '<a href="beranda.html" class="btn-neo btn-neo--green">Kembali ke Beranda</a>' +
+            '</div>';
+    } else {
+        heroAndStatsHTML =
+            '<div class="alert-box" style="margin-bottom:24px;">' +
+                'Belum ada sesi Quiz atau Kata Rumpang yang baru diselesaikan. Yuk mulai latihan terlebih dahulu!' +
+            '</div>' +
+            '<div class="learning-actions" style="margin-bottom:32px; justify-content:flex-start;">' +
+                '<a href="setup.html?feature=quiz" class="btn-neo btn-neo--green">Mulai Quiz Sekarang</a>' +
+                '<a href="setup.html?feature=kata-rumpang" class="btn-neo btn-neo--white">Latihan Kata Rumpang</a>' +
+            '</div>';
+    }
+
+    var historySectionHTML = '';
+    if (user) {
+        var rowsHTML = historyRows.length === 0
+            ? '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada riwayat tersimpan untuk akun ini.</td></tr>'
+            : historyRows.map(function (row) {
+                var dt = new Date(row.created_at);
+                var dateLabel = isNaN(dt.getTime()) ? '-' : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                return (
+                    '<tr>' +
+                        '<td>' + UI.escapeHtml(dateLabel) + '</td>' +
+                        '<td><strong>' + UI.escapeHtml(row.type_label) + '</strong></td>' +
+                        '<td>' + UI.escapeHtml(row.category_name) + ' (' + UI.escapeHtml(row.level_name) + ')</td>' +
+                        '<td>' + row.correct_answers + ' / ' + row.total_questions + '</td>' +
+                        '<td><strong>' + row.score + '%</strong></td>' +
+                    '</tr>'
+                );
+            }).join('');
+
+        historySectionHTML =
+            '<div class="review-table-card">' +
+                '<h3 style="font-size:20px; font-weight:700; margin-bottom:14px;">Riwayat Progres Kuis Tersimpan (' + UI.escapeHtml(user.username) + ')</h3>' +
+                '<div style="overflow-x:auto;">' +
+                    '<table class="review-table">' +
+                        '<thead><tr><th>Tanggal</th><th>Jenis</th><th>Materi</th><th>Benar</th><th>Skor</th></tr></thead>' +
+                        '<tbody>' + rowsHTML + '</tbody>' +
+                    '</table>' +
+                '</div>' +
+            '</div>';
+    } else {
+        historySectionHTML =
+            '<div class="review-table-card">' +
+                '<h3 style="font-size:20px; font-weight:700; margin-bottom:8px;">Simpan Riwayat Progresmu</h3>' +
+                '<p style="font-size:15px; color:var(--muted); margin-bottom:14px;">Masuk ke akun Vocabify (atau pakai akun demo <code>nabilah</code> / <code>password123</code>) agar setiap nilai Quiz dan Kata Rumpang tercatat otomatis.</p>' +
+                '<a href="login.html?next=hasil.html" class="btn-neo btn-neo--green">Masuk untuk Simpan Progres</a>' +
+            '</div>';
+    }
+
+    var contentHTML =
+        '<div class="page-eyebrow">LEARNING SPACE / HASIL BELAJAR</div>' +
+        '<h1 class="page-title">Rangkuman Hasil &amp; Progres</h1>' +
+        '<p class="page-subtitle">Evaluasi jawaban yang keliru dan pantau perkembangan skormu.</p>' +
+        heroAndStatsHTML +
+        historySectionHTML;
+
+    UI.renderAppShell({
+        pageTitle: 'Hasil Belajar',
+        activeNav: 'hasil',
+        contentHTML: contentHTML
+    });
+
+    if (last && Number(last.score) >= 70) {
+        setTimeout(function () {
+            if (window.vocabifySFX) window.vocabifySFX.playCorrect();
+            if (window.vocabifyConfetti) window.vocabifyConfetti(42);
+        }, 250);
+    }
+})();
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

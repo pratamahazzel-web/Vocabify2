@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamus Tematik — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
+</head>
+<body>
+<div id="appRoot"></div>
+
+<div class="kamus-modal-backdrop" id="savedModal" aria-hidden="true">
+    <div class="kamus-modal-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+            <h3 style="font-size:20px; font-weight:700;">Kata Tersimpan (<span id="savedModalCount">0</span>)</h3>
+            <button type="button" class="kamus-mini-btn" id="btnCloseSavedModal" title="Tutup">
+                <i class="ph-bold ph-x"></i>
+            </button>
+        </div>
+        <div id="savedModalList" style="display:flex; flex-direction:column; gap:10px; max-height:55vh; overflow-y:auto;"></div>
+    </div>
+</div>
+
+<div class="kamus-toast" id="toastNotification"></div>
+
+<script src="assets/js/vocabify-data.js"></script>
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+(function () {
+    var UI = window.VocabifyUI;
+    var DATA = window.VOCABIFY_DATA || { categories: [], levels: [], vocabularies: [] };
+    var categories = DATA.categories || [];
+    var levels = DATA.levels || [];
+    var allVocabs = DATA.vocabularies || [];
+
+    var STORAGE_MASTERED = 'vocabify_mastered_ids';
+    var STORAGE_SAVED = 'vocabify_saved_ids';
+    var STORAGE_NOTES = 'vocabify_practice_notes';
+
+    function loadIdList(key) {
+        try {
+            var arr = JSON.parse(localStorage.getItem(key) || '[]');
+            return Array.isArray(arr) ? arr.map(Number) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveIdList(key, list) {
+        localStorage.setItem(key, JSON.stringify(list));
+    }
+
+    function loadNotes() {
+        try {
+            var obj = JSON.parse(localStorage.getItem(STORAGE_NOTES) || '{}');
+            return obj && typeof obj === 'object' ? obj : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    var state = {
+        themeId: parseInt(UI.getParam('category_id', '0'), 10) || 0,
+        levelId: parseInt(UI.getParam('level_id', '0'), 10) || 0,
+        search: '',
+        hafalanMode: false,
+        selectedId: allVocabs[0] ? Number(allVocabs[0].id) : 0,
+        masteredIds: loadIdList(STORAGE_MASTERED),
+        savedIds: loadIdList(STORAGE_SAVED),
+        notes: loadNotes()
+    };
+
+    var contentHTML =
+        '<div class="kamus-top-bar">' +
+            '<div class="kamus-nav-pills">' +
+                '<a href="beranda.html" class="kamus-back-btn"><i class="ph-bold ph-arrow-left"></i> Beranda</a>' +
+                '<span class="kamus-crumb-pill">Kamus <strong>Tematik Interaktif</strong></span>' +
+            '</div>' +
+            '<div class="kamus-actions-bar">' +
+                '<label class="kamus-search-box">' +
+                    '<i class="ph-bold ph-magnifying-glass"></i>' +
+                    '<input type="search" id="kamusSearch" placeholder="Cari kata, arti, atau nuansa...">' +
+                '</label>' +
+                '<button type="button" class="kamus-pill-btn kamus-pill-btn--pink-soft" id="btnToggleHafalan">' +
+                    '<i class="ph-bold ph-eye-slash"></i> <span>Mode Hafalan</span>' +
+                '</button>' +
+                '<button type="button" class="kamus-pill-btn kamus-pill-btn--yellow" id="btnOpenSaved">' +
+                    '<i class="ph-bold ph-bookmark-simple"></i> <span>Tersimpan</span> <span class="kamus-saved-badge" id="savedCountBadge">0</span>' +
+                '</button>' +
+                '<a href="setup.html?feature=flashcard" class="kamus-pill-btn kamus-pill-btn--green">' +
+                    '<i class="ph-bold ph-cards"></i> Flashcard' +
+                '</a>' +
+            '</div>' +
+        '</div>' +
+
+        '<section class="kamus-hero-banner">' +
+            '<div class="kamus-hero-watermark" aria-hidden="true">Aa</div>' +
+            '<div class="kamus-hero-grid">' +
+                '<div>' +
+                    '<span class="kamus-hero-tag"><i class="ph-bold ph-sparkle"></i> KAMUS TEMATIK • ' + allVocabs.length + ' KOSAKATA KURASI</span>' +
+                    '<h1 style="font-size:32px; font-weight:700; line-height:1.15; margin-bottom:8px;">Eksplorasi Kosakata Berdasarkan Konteks Nyata</h1>' +
+                    '<p style="font-size:15px; color:var(--muted-2); max-width:650px;">Pahami bukan sekadar arti harfiah — lengkap dengan nuansa pemakaian, sinonim, pelafalan US/UK, serta latihan menulis kalimatmu sendiri.</p>' +
+                    '<div class="kamus-hero-chips" id="heroStatsChips"></div>' +
+                '</div>' +
+                '<div class="kamus-level-filters" id="levelFilterBar"></div>' +
+            '</div>' +
+        '</section>' +
+
+        '<div class="kamus-3col-grid">' +
+            '<aside class="kamus-sticky">' +
+                '<div class="kamus-card">' +
+                    '<div class="kamus-panel-header">' +
+                        '<h3 style="font-size:17px; font-weight:700;">Tema Kosakata</h3>' +
+                        '<p style="font-size:12.5px; color:var(--muted);">Filter daftar berdasarkan topik</p>' +
+                    '</div>' +
+                    '<div class="kamus-theme-list" id="themeFilterList"></div>' +
+                    '<div class="kamus-mastery-box" id="masteryProgressBox"></div>' +
+                    '<div class="kamus-tips-box">' +
+                        '<strong>Tips Hafal Cepat:</strong> Aktifkan <em>Mode Hafalan</em> di kanan atas untuk menyembunyikan arti, lalu klik kotak buram jika ingin mengecek jawabanmu.' +
+                    '</div>' +
+                '</div>' +
+            '</aside>' +
+
+            '<section>' +
+                '<div class="kamus-card" style="padding:16px;">' +
+                    '<div class="kamus-panel-header" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+                        '<div>' +
+                            '<h3 style="font-size:17px; font-weight:700;" id="listHeadingTitle">Daftar Kata</h3>' +
+                            '<p style="font-size:12.5px; color:var(--muted);" id="listHeadingSub">Klik kartu untuk melihat detail lengkap</p>' +
+                        '</div>' +
+                        '<button type="button" class="kamus-pill-btn kamus-pill-btn--white" id="btnResetFilters" style="font-size:12px; padding:6px 12px;">Reset</button>' +
+                    '</div>' +
+                    '<div class="kamus-cards-list" id="wordCardsContainer"></div>' +
+                '</div>' +
+            '</section>' +
+
+            '<aside class="kamus-sticky">' +
+                '<div class="kamus-card" id="wordDetailPanel"></div>' +
+            '</aside>' +
+        '</div>';
+
+    UI.renderAppShell({
+        pageTitle: 'Kamus Tematik',
+        activeNav: 'vocabulary',
+        wide: true,
+        contentHTML: contentHTML
+    });
+
+    function showToast(msg) {
+        var toast = document.getElementById('toastNotification');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+            toast.classList.remove('show');
+        }, 2200);
+    }
+
+    function speakText(text, accent) {
+        if (!window.speechSynthesis || !text) {
+            showToast('Browser tidak mendukung audio suara.');
+            return;
+        }
+        window.speechSynthesis.cancel();
+        var utter = new SpeechSynthesisUtterance(text);
+        utter.lang = accent === 'UK' ? 'en-GB' : 'en-US';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+    }
+
+    function getLevelBadgeClass(code) {
+        var c = String(code || '').toLowerCase();
+        if (c === 'beginner' || c === 'easy') return 'kamus-badge-easy';
+        if (c === 'intermediate' || c === 'medium') return 'kamus-badge-medium';
+        return 'kamus-badge-hard';
+    }
+
+    function getFilteredVocabs() {
+        var q = state.search.trim().toLowerCase();
+        return allVocabs.filter(function (v) {
+            if (state.themeId > 0 && Number(v.category_id) !== state.themeId) return false;
+            if (state.levelId > 0 && Number(v.difficulty_level_id) !== state.levelId) return false;
+            if (q) {
+                var hay = [v.word, v.translation, v.nuance, v.category_name, (v.synonyms || []).join(' ')].join(' ').toLowerCase();
+                if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+        });
+    }
+
+    function renderHeroAndSidebars() {
+        var total = allVocabs.length;
+        var masteredCount = state.masteredIds.length;
+        var pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+
+        document.getElementById('savedCountBadge').textContent = state.savedIds.length;
+        document.getElementById('heroStatsChips').innerHTML =
+            '<span class="kamus-hero-chip"><i class="ph-bold ph-books"></i> ' + total + ' Kata Tersedia</span>' +
+            '<span class="kamus-hero-chip"><i class="ph-bold ph-check-circle"></i> ' + masteredCount + ' Dikuasai (' + pct + '%)</span>' +
+            '<span class="kamus-hero-chip"><i class="ph-bold ph-bookmark-simple"></i> ' + state.savedIds.length + ' Tersimpan</span>';
+
+        var levelHTML = '<button type="button" class="kamus-level-btn' + (state.levelId === 0 ? ' active' : '') + '" data-level-id="0">Semua Level</button>';
+        levels.forEach(function (lvl) {
+            var active = state.levelId === Number(lvl.id) ? ' active' : '';
+            levelHTML += '<button type="button" class="kamus-level-btn' + active + '" data-level-id="' + lvl.id + '">' + UI.escapeHtml(lvl.level_name) + '</button>';
+        });
+        var levelBar = document.getElementById('levelFilterBar');
+        levelBar.innerHTML = levelHTML;
+        levelBar.querySelectorAll('.kamus-level-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                state.levelId = Number(btn.getAttribute('data-level-id'));
+                renderAll();
+            });
+        });
+
+        var themeHTML =
+            '<button type="button" class="kamus-theme-btn' + (state.themeId === 0 ? ' active' : '') + '" data-theme-id="0">' +
+                '<span>Semua Topik</span>' +
+                '<span class="kamus-count-pill">' + allVocabs.length + '</span>' +
+            '</button>';
+        categories.forEach(function (cat) {
+            var count = allVocabs.filter(function (v) { return Number(v.category_id) === Number(cat.id); }).length;
+            var active = state.themeId === Number(cat.id) ? ' active' : '';
+            themeHTML +=
+                '<button type="button" class="kamus-theme-btn' + active + '" data-theme-id="' + cat.id + '">' +
+                    '<span>' + UI.escapeHtml(cat.name) + '</span>' +
+                    '<span class="kamus-count-pill">' + count + '</span>' +
+                '</button>';
+        });
+        var themeList = document.getElementById('themeFilterList');
+        themeList.innerHTML = themeHTML;
+        themeList.querySelectorAll('.kamus-theme-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                state.themeId = Number(btn.getAttribute('data-theme-id'));
+                renderAll();
+            });
+        });
+
+        document.getElementById('masteryProgressBox').innerHTML =
+            '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:6px;">' +
+                '<span>Progres Hafalan</span><span>' + masteredCount + ' / ' + total + '</span>' +
+            '</div>' +
+            '<div class="progress-track" style="height:12px;">' +
+                '<div class="progress-fill" style="width:' + pct + '%;"></div>' +
+            '</div>';
+    }
+
+    function renderWordList(filtered) {
+        var container = document.getElementById('wordCardsContainer');
+        document.getElementById('listHeadingTitle').textContent = 'Daftar Kata (' + filtered.length + ')';
+
+        if (filtered.length === 0) {
+            container.innerHTML =
+                '<div style="text-align:center; padding:36px 16px; color:var(--muted);">' +
+                    '<p style="font-weight:700; margin-bottom:8px;">Tidak ada kata yang cocok dengan filter.</p>' +
+                    '<button type="button" class="kamus-pill-btn kamus-pill-btn--pink" id="btnEmptyReset">Tampilkan Semua Kata</button>' +
+                '</div>';
+            var emptyBtn = document.getElementById('btnEmptyReset');
+            if (emptyBtn) {
+                emptyBtn.addEventListener('click', resetFilters);
+            }
+            return;
+        }
+
+        var hasSelected = filtered.some(function (v) { return Number(v.id) === state.selectedId; });
+        if (!hasSelected) {
+            state.selectedId = Number(filtered[0].id);
+        }
+
+        container.innerHTML = filtered.map(function (v) {
+            var id = Number(v.id);
+            var isSelected = id === state.selectedId;
+            var isMastered = state.masteredIds.indexOf(id) !== -1;
+            var isSaved = state.savedIds.indexOf(id) !== -1;
+            var lvlClass = getLevelBadgeClass(v.level_code);
+
+            return (
+                '<div class="kamus-word-card' + (isSelected ? ' active' : '') + '" data-vocab-id="' + id + '">' +
+                    '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">' +
+                        '<div>' +
+                            '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                                '<strong style="font-size:18px; color:var(--ink);">' + UI.escapeHtml(v.word) + '</strong>' +
+                                '<span style="font-size:12px; color:var(--muted);">' + UI.escapeHtml(v.phonetic) + '</span>' +
+                                (isMastered ? '<span class="kamus-hafal-tag"><i class="ph-bold ph-check"></i> Hafal</span>' : '') +
+                            '</div>' +
+                            '<div class="' + (state.hafalanMode ? 'blur-hafalan' : '') + '" style="font-size:13.5px; color:var(--muted-2); margin-top:4px;">' +
+                                UI.escapeHtml(v.translation) +
+                            '</div>' +
+                            '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">' +
+                                '<span class="kamus-badge-theme">' + UI.escapeHtml(v.category_name) + '</span>' +
+                                '<span class="' + lvlClass + '">' + UI.escapeHtml(v.level_name) + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div style="display:flex; gap:6px;">' +
+                            '<button type="button" class="kamus-mini-btn btn-card-speak" data-word="' + UI.escapeHtml(v.word) + '" title="Dengarkan">' +
+                                '<i class="ph-bold ph-speaker-high"></i>' +
+                            '</button>' +
+                            '<button type="button" class="kamus-mini-btn btn-card-save' + (isSaved ? ' saved' : '') + '" data-vocab-id="' + id + '" title="Simpan kata">' +
+                                '<i class="ph-' + (isSaved ? 'fill' : 'bold') + ' ph-bookmark-simple"></i>' +
+                            '</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>'
+            );
+        }).join('');
+
+        container.querySelectorAll('.kamus-word-card').forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                if (e.target.closest('.btn-card-speak') || e.target.closest('.btn-card-save')) return;
+                state.selectedId = Number(card.getAttribute('data-vocab-id'));
+                renderWordList(filtered);
+                renderDetailPanel();
+            });
+        });
+
+        container.querySelectorAll('.btn-card-speak').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                speakText(btn.getAttribute('data-word'), 'US');
+            });
+        });
+
+        container.querySelectorAll('.btn-card-save').forEach(function (btn) {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                toggleSaved(Number(btn.getAttribute('data-vocab-id')));
+            });
+        });
+    }
+
+    function renderDetailPanel() {
+        var panel = document.getElementById('wordDetailPanel');
+        var vocab = null;
+        for (var i = 0; i < allVocabs.length; i++) {
+            if (Number(allVocabs[i].id) === state.selectedId) {
+                vocab = allVocabs[i];
+                break;
+            }
+        }
+        if (!vocab) {
+            panel.innerHTML = '<p style="color:var(--muted);">Pilih salah satu kata dari daftar di tengah.</p>';
+            return;
+        }
+
+        var id = Number(vocab.id);
+        var isMastered = state.masteredIds.indexOf(id) !== -1;
+        var isSaved = state.savedIds.indexOf(id) !== -1;
+        var synonyms = Array.isArray(vocab.synonyms) ? vocab.synonyms : [];
+        var noteVal = state.notes[String(id)] || '';
+        var blurCls = state.hafalanMode ? ' blur-hafalan' : '';
+
+        panel.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;">' +
+                '<div>' +
+                    '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">' +
+                        '<span class="kamus-badge-theme">' + UI.escapeHtml(vocab.category_name) + '</span>' +
+                        '<span class="' + getLevelBadgeClass(vocab.level_code) + '">' + UI.escapeHtml(vocab.part_of_speech_id || vocab.part_of_speech) + '</span>' +
+                    '</div>' +
+                    '<h2 style="font-size:30px; font-weight:700; line-height:1.1;">' + UI.escapeHtml(vocab.word) + '</h2>' +
+                    '<div style="font-size:14px; color:var(--muted); margin-top:4px;">' + UI.escapeHtml(vocab.phonetic) + '</div>' +
+                '</div>' +
+                '<div style="display:flex; gap:6px;">' +
+                    '<button type="button" class="kamus-pill-btn kamus-pill-btn--white" id="btnSpeakUS" style="padding:7px 11px; font-size:12px;">🔊 US</button>' +
+                    '<button type="button" class="kamus-pill-btn kamus-pill-btn--white" id="btnSpeakUK" style="padding:7px 11px; font-size:12px;">🔊 UK</button>' +
+                '</div>' +
+            '</div>' +
+
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">' +
+                '<button type="button" class="kamus-pill-btn ' + (isMastered ? 'kamus-pill-btn--green' : 'kamus-pill-btn--white') + '" id="btnToggleMastered" style="font-size:12.5px; padding:7px 13px;">' +
+                    '<i class="ph-bold ph-check-circle"></i> ' + (isMastered ? 'Sudah Hafal' : 'Tandai Hafal') +
+                '</button>' +
+                '<button type="button" class="kamus-pill-btn ' + (isSaved ? 'kamus-pill-btn--yellow' : 'kamus-pill-btn--white') + '" id="btnDetailSave" style="font-size:12.5px; padding:7px 13px;">' +
+                    '<i class="ph-' + (isSaved ? 'fill' : 'bold') + ' ph-bookmark-simple"></i> ' + (isSaved ? 'Tersimpan' : 'Simpan Kata') +
+                '</button>' +
+            '</div>' +
+
+            '<div class="kamus-detail-section">' +
+                '<div class="kamus-detail-kicker">ARTI &amp; MAKNA UTAMA</div>' +
+                '<div class="' + blurCls + '" id="detailTranslationBox" style="font-size:18px; font-weight:700; color:var(--ink);">' +
+                    UI.escapeHtml(vocab.translation) +
+                '</div>' +
+                (vocab.nuance ? '<p class="' + blurCls + '" style="font-size:13.5px; color:var(--muted-2); margin-top:6px;">' + UI.escapeHtml(vocab.nuance) + '</p>' : '') +
+            '</div>' +
+
+            '<div class="kamus-detail-section">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+                    '<div class="kamus-detail-kicker" style="margin-bottom:0;">CONTOH KALIMAT</div>' +
+                    '<button type="button" class="kamus-mini-btn" id="btnSpeakSentence" title="Dengarkan kalimat"><i class="ph-bold ph-speaker-high"></i></button>' +
+                '</div>' +
+                '<p style="font-size:14.5px; font-weight:600; color:var(--ink); margin-bottom:4px;">“' + UI.escapeHtml(vocab.example_sentence) + '”</p>' +
+                '<p class="' + blurCls + '" style="font-size:13px; color:var(--muted);">' + UI.escapeHtml(vocab.example_translation) + '</p>' +
+            '</div>' +
+
+            (synonyms.length > 0 ? (
+                '<div class="kamus-detail-section">' +
+                    '<div class="kamus-detail-kicker">SINONIM &amp; KATA TERKAIT</div>' +
+                    '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                        synonyms.map(function (s) {
+                            return '<span class="kamus-synonym-chip">' + UI.escapeHtml(s) + '</span>';
+                        }).join('') +
+                    '</div>' +
+                '</div>'
+            ) : '') +
+
+            (vocab.warning ? (
+                '<div class="kamus-detail-section" style="background:#fff9db; border:1.5px solid var(--ink); border-radius:14px; padding:10px 12px;">' +
+                    '<div class="kamus-detail-kicker" style="color:#9a6700;">CATATAN PENGGUNAAN</div>' +
+                    '<p style="font-size:13px; color:var(--ink);">' + UI.escapeHtml(vocab.warning) + '</p>' +
+                '</div>'
+            ) : '') +
+
+            '<div class="kamus-practice-area">' +
+                '<div class="kamus-detail-kicker">LATIHAN KALIMAT SENDIRI</div>' +
+                '<textarea id="practiceNoteInput" rows="2" placeholder="Tulis contoh kalimat versimu dengan kata ' + UI.escapeHtml(vocab.word) + '..." style="width:100%; border:1.5px solid var(--ink); border-radius:12px; padding:9px 11px; font-family:inherit; font-size:13px; resize:vertical;">' + UI.escapeHtml(noteVal) + '</textarea>' +
+                '<div style="display:flex; justify-content:flex-end; margin-top:8px;">' +
+                    '<button type="button" class="kamus-pill-btn kamus-pill-btn--pink" id="btnSaveNote" style="font-size:12px; padding:6px 14px;">Simpan Catatan</button>' +
+                '</div>' +
+            '</div>';
+
+        document.getElementById('btnSpeakUS').addEventListener('click', function () { speakText(vocab.word, 'US'); });
+        document.getElementById('btnSpeakUK').addEventListener('click', function () { speakText(vocab.word, 'UK'); });
+        document.getElementById('btnSpeakSentence').addEventListener('click', function () { speakText(vocab.example_sentence, 'US'); });
+        document.getElementById('btnToggleMastered').addEventListener('click', function () { toggleMastered(id); });
+        document.getElementById('btnDetailSave').addEventListener('click', function () { toggleSaved(id); });
+
+        panel.querySelectorAll('.blur-hafalan').forEach(function (el) {
+            el.addEventListener('click', function () {
+                el.classList.toggle('revealed');
+            });
+        });
+
+        document.getElementById('btnSaveNote').addEventListener('click', function () {
+            var val = document.getElementById('practiceNoteInput').value.trim();
+            if (val) {
+                state.notes[String(id)] = val;
+                showToast('Catatan kalimat tersimpan!');
+            } else {
+                delete state.notes[String(id)];
+                showToast('Catatan dikosongkan.');
+            }
+            localStorage.setItem(STORAGE_NOTES, JSON.stringify(state.notes));
+        });
+    }
+
+    function toggleMastered(id) {
+        var idx = state.masteredIds.indexOf(id);
+        if (idx === -1) {
+            state.masteredIds.push(id);
+            showToast('Ditandai sebagai sudah hafal!');
+            if (window.vocabifySFX) window.vocabifySFX.playCorrect();
+        } else {
+            state.masteredIds.splice(idx, 1);
+            showToast('Status hafal dihapus.');
+        }
+        saveIdList(STORAGE_MASTERED, state.masteredIds);
+        renderAll();
+    }
+
+    function toggleSaved(id) {
+        var idx = state.savedIds.indexOf(id);
+        if (idx === -1) {
+            state.savedIds.push(id);
+            showToast('Kata ditambahkan ke daftar Tersimpan!');
+        } else {
+            state.savedIds.splice(idx, 1);
+            showToast('Kata dihapus dari Tersimpan.');
+        }
+        saveIdList(STORAGE_SAVED, state.savedIds);
+        renderAll();
+    }
+
+    function resetFilters() {
+        state.themeId = 0;
+        state.levelId = 0;
+        state.search = '';
+        document.getElementById('kamusSearch').value = '';
+        renderAll();
+    }
+
+    function renderSavedModal() {
+        var modalList = document.getElementById('savedModalList');
+        document.getElementById('savedModalCount').textContent = state.savedIds.length;
+        var savedVocabs = allVocabs.filter(function (v) {
+            return state.savedIds.indexOf(Number(v.id)) !== -1;
+        });
+
+        if (savedVocabs.length === 0) {
+            modalList.innerHTML = '<p style="color:var(--muted); font-size:14px;">Belum ada kata yang disimpan. Klik ikon bookmark pada kartu kata.</p>';
+            return;
+        }
+
+        modalList.innerHTML = savedVocabs.map(function (v) {
+            return (
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border:1.5px solid var(--ink); border-radius:14px; padding:10px 14px; background:#fefdf8;">' +
+                    '<div style="cursor:pointer; flex:1;" class="btn-jump-saved" data-id="' + v.id + '">' +
+                        '<strong>' + UI.escapeHtml(v.word) + '</strong> <span style="font-size:12px; color:var(--muted);">' + UI.escapeHtml(v.phonetic) + '</span>' +
+                        '<div style="font-size:13px; color:var(--muted-2);">' + UI.escapeHtml(v.translation) + '</div>' +
+                    '</div>' +
+                    '<button type="button" class="kamus-mini-btn btn-remove-saved" data-id="' + v.id + '" title="Hapus"><i class="ph-bold ph-trash"></i></button>' +
+                '</div>'
+            );
+        }).join('');
+
+        modalList.querySelectorAll('.btn-jump-saved').forEach(function (el) {
+            el.addEventListener('click', function () {
+                state.themeId = 0;
+                state.levelId = 0;
+                state.search = '';
+                state.selectedId = Number(el.getAttribute('data-id'));
+                document.getElementById('kamusSearch').value = '';
+                document.getElementById('savedModal').classList.remove('open');
+                renderAll();
+            });
+        });
+
+        modalList.querySelectorAll('.btn-remove-saved').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                toggleSaved(Number(btn.getAttribute('data-id')));
+                renderSavedModal();
+            });
+        });
+    }
+
+    function renderAll() {
+        var filtered = getFilteredVocabs();
+        renderHeroAndSidebars();
+        renderWordList(filtered);
+        renderDetailPanel();
+    }
+
+    document.getElementById('kamusSearch').addEventListener('input', function (e) {
+        state.search = e.target.value;
+        renderAll();
+    });
+
+    document.getElementById('btnToggleHafalan').addEventListener('click', function () {
+        state.hafalanMode = !state.hafalanMode;
+        this.classList.toggle('kamus-pill-btn--pink', state.hafalanMode);
+        this.classList.toggle('kamus-pill-btn--pink-soft', !state.hafalanMode);
+        showToast(state.hafalanMode ? 'Mode Hafalan aktif — arti kata disamarkan!' : 'Mode Hafalan dimatikan.');
+        renderAll();
+    });
+
+    document.getElementById('btnOpenSaved').addEventListener('click', function () {
+        renderSavedModal();
+        document.getElementById('savedModal').classList.add('open');
+    });
+
+    document.getElementById('btnCloseSavedModal').addEventListener('click', function () {
+        document.getElementById('savedModal').classList.remove('open');
+    });
+
+    document.getElementById('savedModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            this.classList.remove('open');
+        }
+    });
+
+    document.getElementById('btnResetFilters').addEventListener('click', resetFilters);
+
+    renderAll();
+})();
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>

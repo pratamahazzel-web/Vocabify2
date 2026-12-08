@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun — Vocabify</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="auth-page">
+
+<div class="landing-blobs" aria-hidden="true">
+    <img src="assets/figma/bg-blobs.svg" alt="" class="blob-layer blob-layer--top">
+</div>
+
+<div class="auth-container">
+    <div class="auth-left">
+        <div id="authBrandSlot"></div>
+        <div class="auth-intro">
+            <h1>Buat Akun Belajarmu</h1>
+            <p>Gratis tanpa server! Akunmu tersimpan aman di browser ini untuk mencatat progres kuis dan kata rumpang.</p>
+        </div>
+        <div id="authAmicoSlot"></div>
+    </div>
+
+    <div class="auth-card">
+        <h2 class="auth-card-title">Daftar Akun Baru</h2>
+        <p class="auth-card-subtitle">Mulai perjalanan kosakata bahasa Inggrismu hari ini.</p>
+
+        <div id="registerAlert" class="alert-box alert-error" style="display:none;"></div>
+
+        <form id="registerForm" novalidate>
+            <div class="form-group">
+                <label class="form-label" for="regUsername">Username</label>
+                <div class="input-box">
+                    <img src="assets/figma/icon-user.svg" alt="">
+                    <input type="text" id="regUsername" name="username" placeholder="Minimal 3 karakter (huruf/angka)" required autocomplete="username">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="regEmail">Email</label>
+                <div class="input-box">
+                    <img src="assets/figma/icon-mail.svg" alt="">
+                    <input type="email" id="regEmail" name="email" placeholder="nama@email.com" required autocomplete="email">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="regPassword">Password</label>
+                <div class="input-box">
+                    <img src="assets/figma/icon-key.svg" alt="">
+                    <input type="password" id="regPassword" name="password" placeholder="Min. 8 karakter (huruf & angka)" required autocomplete="new-password">
+                </div>
+                <p class="form-hint">Minimal 8 karakter dan wajib kombinasi huruf serta angka.</p>
+            </div>
+
+            <button type="submit" class="btn-pill-submit">Daftar &amp; Mulai Belajar</button>
+        </form>
+
+        <div class="auth-divider">atau</div>
+
+        <p class="auth-switch">
+            Sudah punya akun? <a href="login.html">Masuk di sini</a>
+        </p>
+    </div>
+</div>
+
+<script src="assets/js/vocabify-app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('authBrandSlot').innerHTML = window.VocabifyUI.renderBrandLogoHTML(true, 'index.html');
+    document.getElementById('authAmicoSlot').innerHTML = window.VocabifyUI.renderAmicoHTML();
+
+    var form = document.getElementById('registerForm');
+    var alertBox = document.getElementById('registerAlert');
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alertBox.style.display = 'none';
+
+        var username = document.getElementById('regUsername').value;
+        var email = document.getElementById('regEmail').value;
+        var password = document.getElementById('regPassword').value;
+
+        var res = window.VocabifyAuth.register(username, email, password);
+        if (!res.ok) {
+            alertBox.textContent = res.error;
+            alertBox.style.display = 'block';
+            return;
+        }
+
+        window.location.href = 'beranda.html';
+    });
+});
+</script>
+<script src="assets/js/vocabify-fx.js"></script>
+</body>
+</html>
